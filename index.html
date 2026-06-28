@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Plotvo - Independent Motorsport Platform</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;700;900&family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0b0b0c;
+            --text: #ffffff;
+            --muted: #8e8e93;
+            --border: #1c1c1e;
+            --panel: #121214;
+            --panel2: #1c1c1e;
+            --acc: #E8000F;
+            --acc-hover: #ff1a26;
+            --radius: 12px;
+            --shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+
+        [data-theme="light"] {
+            --bg: #f2f2f7;
+            --text: #1c1c1e;
+            --muted: #8e8e93;
+            --border: #e5e5ea;
+            --panel: #ffffff;
+            --panel2: #f2f2f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            width: 100%;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        header {
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            height: 60px;
+            padding: 0 16px;
+        }
+
+        .nav-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            height: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .profile-account-trigger {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: background 0.2s;
+        }
+        .profile-account-trigger:hover { background: var(--border); }
+
+        .brand-logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.5rem;
+            letter-spacing: 3px;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .hamburger-menu-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 8px;
+        }
+        .hamburger-menu-btn span {
+            display: block;
+            width: 24px;
+            height: 2.5px;
+            background-color: var(--text);
+            border-radius: 2px;
+        }
+
+        .sub-nav-bar {
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 60px;
+            z-index: 890;
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
+        .sub-nav-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            padding: 0 8px;
+        }
+        .sub-nav-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            padding: 16px 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            display: inline-block;
+            border-bottom: 3px solid transparent;
+            transition: all 0.15s;
+        }
+        .sub-nav-btn:hover { color: var(--text); }
+        .sub-nav-btn.active-tab {
+            color: var(--text);
+            border-bottom-color: var(--acc);
+        }
+
+        .standings-toggle-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: var(--panel2);
+            padding: 6px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+        .toggle-selector-btn {
+            flex: 1;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--muted);
+            padding: 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .toggle-selector-btn.active-toggle {
+            background: var(--panel);
+            color: var(--text);
+            border-color: var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-left: 4px solid var(--acc);
+        }
+
+        .hidden-table-state {
+            display: none !important;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .sidebar-overlay.open { display: block; opacity: 1; }
+
+        .sidebar-drawer {
+            position: fixed;
+            top: 0; right: -300px; width: 300px; height: 100vh;
+            background: var(--panel);
+            border-left: 1px solid var(--border);
+            z-index: 1050;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: right 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 24px 20px;
+        }
+        .sidebar-overlay.open .sidebar-drawer { right: 0; }
+
+        .drawer-brand-header {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 32px;
+            padding-left: 8px;
+            border-left: 4px solid var(--acc);
+        }
+
+        .drawer-nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-grow: 1;
+        }
+
+        .drawer-item-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            transition: background 0.15s;
+        }
+        .drawer-item-btn:hover { background: var(--panel2); }
+        .drawer-item-btn span.icon { font-size: 1.2rem; min-width: 28px; }
+
+        .auth-modal-wrapper {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .auth-modal-wrapper.active { display: flex; }
+
+        .auth-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 420px;
+            box-shadow: var(--shadow);
+            padding: 32px;
+            position: relative;
+        }
+
+        .auth-close-btn {
+            position: absolute;
+            top: 18px; right: 18px;
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 32px; height: 32px; border-radius: 50%;
+            cursor: pointer; font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .auth-toggle-header {
+            display: flex;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 24px;
+        }
+        .auth-toggle-btn {
+            flex: 1; background: none; border: none;
+            color: var(--muted); padding-bottom: 12px;
+            font-size: 1.05rem; font-weight: 700; cursor: pointer;
+            text-align: center;
+        }
+        .auth-toggle-btn.active-auth-view {
+            color: var(--text);
+            border-bottom: 2px solid var(--acc);
+        }
+
+        .auth-form-view { display: none; }
+        .auth-form-view.active-form { display: block; }
+
+        .auth-input-group { margin-bottom: 18px; }
+        .auth-input-group label {
+            display: block; font-size: 0.8rem; font-weight: 700;
+            color: var(--muted); text-transform: uppercase; margin-bottom: 8px;
+        }
+        .auth-input-group input {
+            width: 100%; background: var(--panel2); border: 1px solid var(--border);
+            color: var(--text); padding: 14px; border-radius: 8px;
+            font-size: 1rem; outline: none;
+        }
+        .auth-input-group input:focus { border-color: var(--acc); }
+
+        .security-notice-banner {
+            background: rgba(232,0,15,0.06); border: 1px dashed var(--acc);
+            border-radius: 8px; padding: 12px; font-size: 0.8rem;
+            line-height: 1.5; color: var(--muted); margin-bottom: 18px;
+        }
+
+        .submit-auth-btn {
+            width: 100%; background: var(--acc); color: white;
+            border: none; padding: 14px; font-size: 1rem; font-weight: 700;
+            border-radius: 8px; cursor: pointer; transition: background 0.2s;
+        }
+        .submit-auth-btn:hover { background: var(--acc-hover); }
+
+        .oauth-divider {
+            text-align: center; color: var(--muted); font-size: 0.8rem;
+            margin: 24px 0; position: relative;
+        }
+        .oauth-divider::before, .oauth-divider::after {
+            content: ''; position: absolute; top: 50%; width: 30%;
+            height: 1px; background: var(--border);
+        }
+        .oauth-divider::before { left: 0; }
+        .oauth-divider::after { right: 0; }
+
+        .oauth-btn-stack { display: flex; flex-direction: column; gap: 10px; }
+        .oauth-provider-btn {
+            width: 100%; background: var(--panel2); border: 1px solid var(--border);
+            color: var(--text); padding: 12px; border-radius: 8px;
+            font-size: 0.95rem; font-weight: 600; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: background 0.2s;
+        }
+        .oauth-provider-btn:hover { background: var(--border); }
+
+        main {
+            max-width: 1000px;
+            margin: 32px auto;
+            padding: 0 16px;
+            width: 100%;
+        }
+
+        .view-panel-section { display: none; }
+        .view-panel-section.active-panel { display: block; }
+
+        .view-header-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            border-left: 4px solid var(--acc);
+            padding-left: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .data-card-widget {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .f1-standings-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1rem;
+        }
+        .f1-standings-table th {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--muted);
+            padding: 12px 10px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            text-align: left;
+            border-bottom: 2px solid var(--border);
+        }
+        .f1-standings-table td {
+            padding: 16px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .pos-field { width: 10%; font-weight: 900; font-family: 'Orbitron', sans-serif; font-size: 1.2rem; }
+        .pts-field { width: 15%; text-align: right; font-weight: 700; color: var(--acc); font-family: 'Orbitron', sans-serif; font-size: 1.1rem; }
+        .stat-field { text-align: center; color: var(--muted); font-size: 0.9rem; width: 10%; }
+
+        .legend-container {
+            margin-top: 24px;
+            border-top: 1px solid var(--border);
+            padding-top: 18px;
+        }
+        .legend-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+        }
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 10px;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        .legend-item strong { color: var(--text); margin-right: 6px; font-family: 'Orbitron', sans-serif; }
+
+        .calendar-timeline-stack {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+        @media (min-width: 650px) {
+            .calendar-timeline-stack { grid-template-columns: 1fr 1fr; }
+        }
+
+        .race-schedule-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 18px;
+            border-radius: var(--radius);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .race-meta-details { display: flex; flex-direction: column; gap: 6px; }
+        .race-round-indicator { font-size: 0.7rem; font-weight: bold; color: var(--muted); font-family: 'Orbitron', sans-serif; }
+        .race-circuit-name { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 1rem; }
+        .race-paddock-status { font-size: 0.85rem; color: var(--muted); }
+
+        .status-pill-badge {
+            font-size: 0.7rem; padding: 6px 10px; border-radius: 4px; font-weight: 900; text-transform: uppercase; font-family: 'Orbitron', sans-serif;
+        }
+        .pill-completed { background: #34c759; color: #ffffff; }
+        .pill-upcoming { background: var(--acc); color: #ffffff; }
+        .pill-cancelled { background: #3a3a3c; color: #8e8e93; border: 1px solid var(--border); }
+
+        .media-feed-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .media-video-card {
+            background: var(--panel); border: 1px solid var(--border);
+            border-radius: var(--radius); overflow: hidden; cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .media-video-card:hover { 
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+        
+        .media-thumbnail-canvas {
+            height: 175px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        .media-play-trigger {
+            width: 60px; height: 42px; 
+            background: #FF0000;
+            border-radius: 12px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            color: white; 
+            font-size: 1.2rem;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+            transition: transform 0.2s;
+        }
+        .media-video-card:hover .media-play-trigger {
+            transform: scale(1.1);
+        }
+        .media-meta-card-body { padding: 16px; }
+        .media-tag-label { font-size: 0.7rem; font-family: 'Orbitron', sans-serif; color: var(--acc); font-weight: 900; text-transform: uppercase; }
+        .media-headline-title { font-size: 0.95rem; font-weight: 700; margin-top: 8px; line-height: 1.4; }
+
+        .news-wire-container { display: flex; flex-direction: column; gap: 18px; }
+        .news-article-node {
+            background: var(--panel); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 20px; cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .news-article-node:hover { border-color: var(--acc); }
+        .news-header-meta { display: flex; gap: 12px; font-size: 0.75rem; color: var(--muted); font-family: 'Orbitron', sans-serif; font-weight: bold; }
+        .news-article-node h3 { margin: 10px 0 8px 0; font-size: 1.2rem; line-height: 1.4; }
+        .news-article-node p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+        .settings-control-panel { display: flex; flex-direction: column; gap: 18px; }
+        .setting-interactive-row {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--panel2); padding: 16px; border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .setting-info-label div { font-weight: 700; font-size: 1rem; margin-bottom: 2px; }
+        .setting-info-label span { font-size: 0.85rem; color: var(--muted); }
+        
+        .native-dropdown-selector {
+            background: var(--panel); color: var(--text); border: 1px solid var(--border);
+            padding: 10px 14px; border-radius: 6px; font-size: 0.95rem; outline: none; cursor: pointer;
+        }
+
+        .native-toggle-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .native-toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider-track {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #3a3a3c; transition: .2s; border-radius: 26px;
+        }
+        .toggle-slider-track:before {
+            position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
+            background-color: white; transition: .2s; border-radius: 50%;
+        }
+        input:checked + .toggle-slider-track { background-color: #34c759; }
+        input:checked + .toggle-slider-track:before { transform: translateX(24px); }
+
+        /* SOCIAL CHANNELS LIST GRID */
+        .social-connect-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 14px;
+            margin-top: 20px;
+        }
+        .social-link-card {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .social-link-card:hover {
+            border-color: var(--acc);
+            transform: translateY(-2px);
+        }
+        .social-link-card.coming-soon {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .social-link-card.coming-soon:hover {
+            border-color: var(--border);
+            transform: none;
+        }
+        .social-icon-img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+        }
+
+        /* PLATFORM STATUS GRID */
+        .status-infobox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .status-metric-node {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 8px;
+        }
+        .status-metric-node label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--muted);
+            text-transform: uppercase;
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 4px;
+        }
+        .status-metric-node div {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        #toast-notification {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: #2c2c2e; color: #ffffff; border: 1px solid #3a3a3c;
+            padding: 12px 24px; font-size: 0.9rem; border-radius: 8px;
+            transition: transform 0.25s ease; z-index: 2500;
+            box-shadow: var(--shadow);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <button class="profile-account-trigger" onclick="openAuthModal()">👤</button>
+            <div class="brand-logo-text" onclick="navigateRoute('championship')">PLOTVO</div>
+            <button class="hamburger-menu-btn" onclick="toggleSidebarMenu(true)">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+
+    <div class="sub-nav-bar">
+        <div class="sub-nav-container">
+            <button class="sub-nav-btn active-tab" id="tab-championship" onclick="navigateRoute('championship')">Championship</button>
+            <button class="sub-nav-btn" id="tab-calendar" onclick="navigateRoute('calendar')">Calendar</button>
+            <button class="sub-nav-btn" id="tab-highlights" onclick="navigateRoute('highlights')">Highlights</button>
+            <button class="sub-nav-btn" id="tab-news" onclick="navigateRoute('news')">News</button>
+        </div>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarMenuOverlay" onclick="toggleSidebarMenu(false)">
+        <div class="sidebar-drawer" onclick="event.stopPropagation()">
+            <div class="drawer-brand-header">PLOTVO</div>
+            <nav class="drawer-nav-list">
+                <button class="drawer-item-btn" onclick="navigateRoute('championship')"><span class="icon">🏎️</span>Championship</button>
+                <button class="drawer-item-btn" onclick="navigateRoute('contact')"><span class="icon">📞</span>Contact</button>
+                <button class="drawer-item-btn" onclick="navigateRoute('privacy')"><span class="icon">🔒</span>Privacy Policy</button>
+                <button class="drawer-item-btn" onclick="navigateRoute('settings')"><span class="icon">⚙️</span>Settings</button>
+                <button class="drawer-item-btn" onclick="navigateRoute('status')"><span class="icon">ℹ️</span>Platform Status</button>
+            </nav>
+        </div>
+    </div>
+
+    <div class="auth-modal-wrapper" id="identityAuthModal">
+        <div class="auth-card">
+            <button class="auth-close-btn" onclick="closeAuthModal()">✕</button>
+            <div class="auth-toggle-header">
+                <button class="auth-toggle-btn active-auth-view" id="auth-tab-login" onclick="toggleAuthView('login')">Log In</button>
+                <button class="auth-toggle-btn" id="auth-tab-signup" onclick="toggleAuthView('signup')">Sign Up</button>
+            </div>
+
+            <div class="auth-form-view active-form" id="form-view-login">
+                <form onsubmit="handleAuthSubmit(event, 'Log In')">
+                    <div class="auth-input-group"><label>Email Address</label><input type="email" placeholder="name@example.com" required></div>
+                    <div class="auth-input-group"><label>Password</label><input type="password" placeholder="••••••••" required></div>
+                    <button type="submit" class="submit-auth-btn">Authenticate & Log In</button>
+                </form>
+            </div>
+
+            <div class="auth-form-view" id="form-view-signup">
+                <div class="security-notice-banner">🛡️ A secure verification link will be sent to your email to authorize account creation.</div>
+                <form onsubmit="handleAuthSubmit(event, 'Registration')">
+                    <div class="auth-input-group"><label>Username</label><input type="text" placeholder="F1Fan2026" required></div>
+                    <div class="auth-input-group"><label>Email Address</label><input type="email" placeholder="you@domain.com" required></div>
+                    <div class="auth-input-group"><label>Password</label><input type="password" placeholder="••••••••" required></div>
+                    <button type="submit" class="submit-auth-btn">Send Secure Account Link</button>
+                </form>
+            </div>
+
+            <div class="oauth-divider">or authenticate via</div>
+            <div class="oauth-btn-stack">
+                <button class="oauth-provider-btn" onclick="simulateOAuth('Google')">Continue with Google</button>
+                <button class="oauth-provider-btn" onclick="simulateOAuth('Apple')">Continue with Apple</button>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        
+        <section id="panel-championship" class="view-panel-section active-panel">
+            <div class="view-header-title">Formula 1 2026 Championship Standings</div>
+            
+            <div class="standings-toggle-row">
+                <button class="toggle-selector-btn active-toggle" id="toggle-drivers-tab" onclick="switchStandingsContext('drivers')">Drivers Standings</button>
+                <button class="toggle-selector-btn" id="toggle-teams-tab" onclick="switchStandingsContext('teams')">Constructors Championship</button>
+            </div>
+
+            <div class="data-card-widget">
+                <div id="table-wrapper-drivers" style="overflow-x:auto;">
+                    <table class="f1-standings-table">
+                        <thead>
+                            <tr>
+                                <th class="pos-field">Pos</th>
+                                <th>Driver / Affiliation</th>
+                                <th class="stat-field">W</th>
+                                <th class="stat-field">PP</th>
+                                <th class="stat-field">PDS</th>
+                                <th class="pts-field">Pts</th>
+                            </tr>
+                        </thead>
+                        <tbody id="driverStandingsInject"></tbody>
+                    </table>
+                </div>
+
+                <div id="table-wrapper-teams" class="hidden-table-state" style="overflow-x:auto;">
+                    <table class="f1-standings-table">
+                        <thead>
+                            <tr>
+                                <th class="pos-field">Pos</th>
+                                <th>Constructor Entity</th>
+                                <th class="stat-field">W</th>
+                                <th class="stat-field">PP</th>
+                                <th class="stat-field">PDS</th>
+                                <th class="pts-field">Pts</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teamStandingsInject"></tbody>
+                    </table>
+                </div>
+
+                <div class="legend-container">
+                    <div class="legend-title">Legend</div>
+                    <div class="legend-grid">
+                        <div class="legend-item"><strong>W</strong> Wins</div>
+                        <div class="legend-item"><strong>PP</strong> Pole Positions</div>
+                        <div class="legend-item"><strong>PDS</strong> Podiums</div>
+                        <div class="legend-item"><strong>PTS</strong> Points</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="panel-calendar" class="view-panel-section">
+            <div class="view-header-title">2026 Complete Race Calendar Schedule</div>
+            <div class="calendar-timeline-stack" id="calendarScheduleInject"></div>
+        </section>
+
+        <section id="panel-highlights" class="view-panel-section">
+            <div class="view-header-title">Video Highlights Archive</div>
+            <div class="media-feed-grid">
+                <div class="media-video-card" onclick="window.open('https://www.youtube.com', '_blank')">
+                    <div class="media-thumbnail-canvas" style="background-image: url('https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=500&q=80');">
+                        <div class="media-play-trigger">▶</div>
+                    </div>
+                    <div class="media-meta-card-body">
+                        <span class="media-tag-label">Grand Prix Highlights</span>
+                        <div class="media-headline-title">Monaco Grand Prix - Race Day Track Action & Drama</div>
+                    </div>
+                </div>
+                <div class="media-video-card" onclick="window.open('https://www.youtube.com', '_blank')">
+                    <div class="media-thumbnail-canvas" style="background-image: url('https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=500&q=80');">
+                        <div class="media-play-trigger">▶</div>
+                    </div>
+                    <div class="media-meta-card-body">
+                        <span class="media-tag-label">Qualifying Session</span>
+                        <div class="media-headline-title">Spanish Grand Prix - Full Qualifying Pole Position Runs</div>
+                    </div>
+                </div>
+                <div class="media-video-card" onclick="window.open('https://www.youtube.com', '_blank')">
+                    <div class="media-thumbnail-canvas" style="background-image: url('https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=500&q=80');">
+                        <div class="media-play-trigger">▶</div>
+                    </div>
+                    <div class="media-meta-card-body">
+                        <span class="media-tag-label">Paddock Review</span>
+                        <div class="media-headline-title">Miami Grand Prix - Weekend Technical Setup Evaluations</div>
+                    </div>
+                </div>
+                <div class="media-video-card" onclick="window.open('https://www.youtube.com', '_blank')">
+                    <div class="media-thumbnail-canvas" style="background-image: url('https://images.unsplash.com/photo-1547949003-9792a18a2601?auto=format&fit=crop&w=500&q=80');">
+                        <div class="media-play-trigger">▶</div>
+                    </div>
+                    <div class="media-meta-card-body">
+                        <span class="media-tag-label">Sprint Action</span>
+                        <div class="media-headline-title">Chinese Grand Prix - Maximum Acceleration Sprint Shootout</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="panel-news" class="view-panel-section">
+            <div class="view-header-title">Plotvo News Wire Feed</div>
+            <div class="news-wire-container">
+                <div class="news-article-node" onclick="showNotificationToast('Opening story asset logs...')">
+                    <div class="news-header-meta"><span>🔧 Aerodynamics</span><span>•</span><span>10 mins ago</span></div>
+                    <h3>The 2026 Technical Chassis Revolution: Power Versus Efficiency</h3>
+                    <p>Initial telemetry logs display shifting drag coefficient limits and energy deployment loops across top-tier engines.</p>
+                </div>
+                <div class="news-article-node" onclick="showNotificationToast('Opening story asset logs...')">
+                    <div class="news-header-meta"><span>👥 Grid Market</span><span>•</span><span>3 hours ago</span></div>
+                    <h3>Strategic Contracts: Elite Drivers Aligning Targets Beyond 2026</h3>
+                    <p>Behind closed doors insights detailing how multi-year engine allocation plans are shifting negotiations for top drivers.</p>
+                </div>
+                <div class="news-article-node" onclick="showNotificationToast('Opening story asset logs...')">
+                    <div class="news-header-meta"><span>🏁 Strategy Matrix</span><span>•</span><span>1 day ago</span></div>
+                    <h3>Thermal Runaway: Managing Tire Compounds Over Extended Stints</h3>
+                    <p>A deep-dive technical look analyzing compound performance fall-off thresholds under aggressive high-speed turns.</p>
+                </div>
+                <div class="news-article-node" onclick="showNotificationToast('Opening story asset logs...')">
+                    <div class="news-header-meta"><span>🔋 Powertrain</span><span>•</span><span>1 day ago</span></div>
+                    <h3>Sustainable Fuels Matrix: Mappings Across Engine Platforms</h3>
+                    <p>Dyno tests show varying combustion parameters as manufacturers adjust mapping tolerances for the mandatory renewable fuels mandate.</p>
+                </div>
+                <div class="news-article-node" onclick="showNotificationToast('Opening story asset logs...')">
+                    <div class="news-header-meta"><span>🏛️ Regulations</span><span>•</span><span>2 days ago</span></div>
+                    <h3>FIA Fine-Tunes Active Aero Weight Allocations Before Next Outing</h3>
+                    <p>Paddock updates confirm adjustments to the movable wing elements to optimize overtaking balancing across specific street circuits.</p>
+                </div>
+                <div class="news-article-node" onclick="showNotificationToast('Opening story asset logs...')">
+                    <div class="news-header-meta"><span>📊 Tech Review</span><span>•</span><span>3 days ago</span></div>
+                    <h3>Front Suspension Geometry Configurations: Antidive Vectors Analyzed</h3>
+                    <p>Telemetry graphs trace the stability vectors during high-speed heavy braking performance across bumpy track profiles.</p>
+                </div>
+                <div class="news-article-node" onclick="showNotificationToast('Opening story asset logs...')">
+                    <div class="news-header-meta"><span>🌧️ Weather Dynamics</span><span>•</span><span>4 days ago</span></div>
+                    <h3>Microclimate Simulator Frameworks Prep Teams For Unpredictable Rain Maps</h3>
+                    <p>Paddock data strategists deploy complex cloud tracking metrics to pinpoint exact precipitation windows across unpredictable zones.</p>
+                </div>
+                <div class="news-article-node" onclick="showNotificationToast('Opening story asset logs...')">
+                    <div class="news-header-meta"><span>🛑 Brake Thermals</span><span>•</span><span>4 days ago</span></div>
+                    <h3>Carbon Disc Ventilation Structural Ports Undergo Maximum Strain Profiles</h3>
+                    <p>Engineers evaluate cooling port configurations to mitigate systemic temperature migration towards internal tire rims.</p>
+                </div>
+                <div class="news-article-node" onclick="showNotificationToast('Opening story asset logs...')">
+                    <div class="news-header-meta"><span>📦 Supply Chains</span><span>•</span><span>5 days ago</span></div>
+                    <h3>Logistical Framework Deployments For Triple Header Continental Shipments</h3>
+                    <p>A detailed view outlining custom transport protocols keeping development timelines uniform during back-to-back race weekends.</p>
+                </div>
+                <div class="news-article-node" onclick="showNotificationToast('Opening story asset logs...')">
+                    <div class="news-header-meta"><span>🏎️ Simulator Labs</span><span>•</span><span>5 days ago</span></div>
+                    <h3>Virtual Rig Optimization Runs Reduce Margin Of Errors For Next Phase</h3>
+                    <p>Development drivers finish marathon simulation configurations to update default tire parameters prior to live track action.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="panel-contact" class="view-panel-section">
+            <div class="view-header-title">Connect With Plotvo</div>
+            <div class="data-card-widget">
+                <p style="color:var(--muted); line-height:1.6;">Interact directly with our official media deployment outlets and digital social spaces below.</p>
+                
+                <div class="social-connect-grid">
+                    <a href="https://www.instagram.com/plotvo?igsh=M285OGs4YmFsdzc5" target="_blank" class="social-link-card">
+                        <span class="icon">📸</span> Instagram
+                    </a>
+                    <a href="https://tiktok.com/@plotvo1" target="_blank" class="social-link-card">
+                        <span class="icon">🎵</span> TikTok
+                    </a>
+                    <a href="https://www.youtube.com/@plotvo1" target="_blank" class="social-link-card">
+                        <span class="icon">📺</span> YouTube
+                    </a>
+                    <a href="https://x.com/Plotvo1" target="_blank" class="social-link-card">
+                        <span class="icon">🐦</span> X (Twitter)
+                    </a>
+                    <a href="mailto:plotvo.net@gmail.com" class="social-link-card">
+                        <span class="icon">✉️</span> Email Support
+                    </a>
+                    <a href="#" onclick="return false;" class="social-link-card coming-soon">
+                        <span class="icon">💬</span> Discord (Soon)
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="panel-privacy" class="view-panel-section">
+            <div class="view-header-title">Privacy Policy</div>
+            <div class="data-card-widget" style="line-height:1.7; color:var(--text); font-size:0.95rem;">
+                <p style="margin-bottom: 16px;">At Plotvo, we value your privacy and are committed to protecting your personal information. We collect only the information necessary to provide and improve our services, such as your name, email address, account preferences, and usage data when you create an account or interact with the platform. Your information is handled responsibly and is never sold to third parties.</p>
+                <p style="margin-bottom: 16px;">The information we collect helps us personalize your experience, improve website performance, enhance security, develop new features, and provide relevant motorsport content. We may also use anonymous analytics to better understand how visitors use Plotvo so we can continuously improve the platform for all users.</p>
+                <p style="margin-bottom: 16px;">Plotvo uses industry-standard security practices to help protect your data from unauthorized access, alteration, disclosure, or destruction. While no online service can guarantee absolute security, we work continuously to maintain a safe and reliable platform and encourage users to protect their accounts by choosing strong passwords and keeping their login credentials private.</p>
+                <p style="margin-bottom: 16px;">Our website may use cookies and similar technologies to remember your preferences, keep you signed in, improve website functionality, and analyze traffic. Users can manage or disable cookies through their browser settings, although some features of the website may not function properly without them.</p>
+                <p>By using Plotvo, you agree to this Privacy Policy and any future updates we may make as the platform grows. We may revise this policy from time to time to reflect new features, legal requirements, or improvements to our services. If you have any questions regarding this Privacy Policy or how your information is handled, please contact us through our official communication channels. Thank you for trusting Plotvo as your motorsport platform.</p>
+            </div>
+        </section>
+
+        <section id="panel-settings" class="view-panel-section">
+            <div class="view-header-title">Platform Preferences Configuration</div>
+            <div class="data-card-widget">
+                <div class="settings-control-panel">
+                    <div class="setting-interactive-row">
+                        <div class="setting-info-label"><div>Visual Interface Mode</div><span>Switches between Light and Dark presentation profiles</span></div>
+                        <label class="native-toggle-switch"><input type="checkbox" onchange="toggleTheme(this.checked)"><span class="toggle-slider-track"></span></label>
+                    </div>
+                    <div class="setting-interactive-row">
+                        <div class="setting-info-label"><div>Global Language</div><span>Select localization text preferences</span></div>
+                        <select class="native-dropdown-selector" onchange="showNotificationToast('Language translation matrix updating...')">
+                            <option value="en">English (US/UK)</option>
+                            <option value="fr">Français</option>
+                            <option value="es">Español</option>
+                            <option value="de">Deutsch</option>
+                            <option value="it">Italiano</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="panel-status" class="view-panel-section">
+            <div class="view-header-title">Platform Status</div>
+            <div class="data-card-widget">
+                <div class="status-infobox-grid">
+                    <div class="status-metric-node"><label>Founded</label><div>2026</div></div>
+                    <div class="status-metric-node"><label>Version</label><div>Alpha 0.1</div></div>
+                    <div class="status-metric-node"><label>Founder</label><div>Jay Walker & Ayush</div></div>
+                    <div class="status-metric-node"><label>Status</label><div style="color:var(--acc);">Under Development</div></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="toast-notification"></div>
+
+    <script>
+        const driversListDatabase = [
+            { name: "Andrea Kimi Antonelli", team: "Mercedes", w: 5, pp: 4, pds: 6, pts: 156 },
+            { name: "Lewis Hamilton", team: "Ferrari", w: 1, pp: 0, pds: 4, pts: 115 },
+            { name: "George Russell", team: "Mercedes", w: 1, pp: 3, pds: 3, pts: 106 },
+            { name: "Charles Leclerc", team: "Ferrari", w: 0, pp: 0, pds: 2, pts: 75 },
+            { name: "Lando Norris", team: "McLaren", w: 0, pp: 0, pds: 2, pts: 73 },
+            { name: "Oscar Piastri", team: "McLaren", w: 0, pp: 0, pds: 2, pts: 68 },
+            { name: "Max Verstappen", team: "Red Bull Racing", w: 0, pp: 0, pds: 1, pts: 55 },
+            { name: "Pierre Gasly", team: "Alpine", w: 0, pp: 0, pds: 1, pts: 41 },
+            { name: "Isack Hadjar", team: "Red Bull Racing", w: 0, pp: 0, pds: 0, pts: 34 },
+            { name: "Liam Lawson", team: "Racing Bulls", w: 0, pp: 0, pds: 0, pts: 28 },
+            { name: "Oliver Bearman", team: "Haas", w: 0, pp: 0, pds: 0, pts: 18 },
+            { name: "Franco Colapinto", team: "Alpine", w: 0, pp: 0, pds: 0, pts: 16 },
+            { name: "Arvid Lindblad", team: "Racing Bulls", w: 0, pp: 0, pds: 0, pts: 13 },
+            { name: "Carlos Sainz Jr.", team: "Williams", w: 0, pp: 0, pds: 0, pts: 6 },
+            { name: "Alexander Albon", team: "Williams", w: 0, pp: 0, pds: 0, pts: 5 },
+            { name: "Esteban Ocon", team: "Haas", w: 0, pp: 0, pds: 0, pts: 3 },
+            { name: "Gabriel Bortoleto", team: "Audi", w: 0, pp: 0, pds: 0, pts: 2 },
+            { name: "Fernando Alonso", team: "Aston Martin", w: 0, pp: 0, pds: 1, pts: 1 },
+            { name: "N Nico Hulkenberg", team: "Audi", w: 0, pp: 0, pds: 0, pts: 0 },
+            { name: "Valtteri Bottas", team: "Cadillac Formula 1 Team", w: 0, pp: 0, pds: 0, pts: 0 },
+            { name: "Sergio Perez", team: "Cadillac Formula 1 Team", w: 0, pp: 0, pds: 0, pts: 0 },
+            { name: "Lance Stroll", team: "Aston Martin", w: 0, pp: 0, pds: 0, pts: 0 }
+        ];
+
+        const teamsListDatabase = [
+            { name: "Mercedes", w: 6, pp: 7, pds: 9, pts: 262 },
+            { name: "Ferrari", w: 1, pp: 0, pds: 6, pts: 190 },
+            { name: "McLaren", w: 0, pp: 0, pds: 4, pts: 141 },
+            { name: "Red Bull Racing", w: 0, pp: 0, pds: 1, pts: 89 },
+            { name: "Alpine", w: 0, pp: 0, pds: 1, pts: 57 },
+            { name: "Racing Bulls", w: 0, pp: 0, pds: 0, pts: 41 },
+            { name: "Haas", w: 0, pp: 0, pds: 0, pts: 21 },
+            { name: "Williams", w: 0, pp: 0, pds: 0, pts: 11 },
+            { name: "Audi", w: 0, pp: 0, pds: 0, pts: 2 },
+            { name: "Aston Martin", w: 0, pp: 0, pds: 0, pts: 1 },
+            { name: "Cadillac Formula 1 Team", w: 0, pp: 0, pds: 0, pts: 0 }
+        ];
+
+        const totalGrandPrixCalendar2026 = [
+            { r: 1, name: "Australian Grand Prix", loc: "Melbourne", status: "completed", win: "George Russell" },
+            { r: 2, name: "Chinese Grand Prix", loc: "Shanghai", status: "completed", win: "Kimi Antonelli" },
+            { r: 3, name: "Japanese Grand Prix", loc: "Suzuka", status: "completed", win: "Kimi Antonelli" },
+            { r: 4, name: "Bahrain Grand Prix", loc: "Sakhir", status: "cancelled", win: "" },
+            { r: 5, name: "Saudi Arabian Grand Prix", loc: "Jeddah", status: "cancelled", win: "" },
+            { r: 6, name: "Miami Grand Prix", loc: "Miami", status: "completed", win: "Kimi Antonelli" },
+            { r: 7, name: "Canadian Grand Prix", loc: "Montreal", status: "completed", win: "Kimi Antonelli" },
+            { r: 8, name: "Monaco Grand Prix", loc: "Monte Carlo", status: "completed", win: "Kimi Antonelli" },
+            { r: 9, name: "Spanish Grand Prix", loc: "Barcelona", status: "completed", win: "Lewis Hamilton" },
+            { r: 10, name: "Austrian Grand Prix", loc: "Spielberg", status: "upcoming", win: "" },
+            { r: 11, name: "British Grand Prix", loc: "Silverstone", status: "upcoming", win: "" },
+            { r: 12, name: "Belgian Grand Prix", loc: "Spa", status: "upcoming", win: "" },
+            { r: 13, name: "Hungarian Grand Prix", loc: "Budapest", status: "upcoming", win: "" },
+            { r: 14, name: "Dutch Grand Prix", loc: "Zandvoort", status: "upcoming", win: "" },
+            { r: 15, name: "Italian Grand Prix", loc: "Monza", status: "upcoming", win: "" },
+            { r: 16, name: "Azerbaijan Grand Prix", loc: "Baku", status: "upcoming", win: "" },
+            { r: 17, name: "Singapore Grand Prix", loc: "Marina Bay", status: "upcoming", win: "" },
+            { r: 18, name: "United States Grand Prix", loc: "Austin", status: "upcoming", win: "" },
+            { r: 19, name: "Mexico City Grand Prix", loc: "Mexico City", status: "upcoming", win: "" },
+            { r: 20, name: "São Paulo Grand Prix", loc: "Interlagos", status: "upcoming", win: "" },
+            { r: 21, name: "Las Vegas Grand Prix", loc: "Las Vegas", status: "upcoming", win: "" },
+            { r: 22, name: "Qatar Grand Prix", loc: "Lusail", status: "upcoming", win: "" },
+            { r: 23, name: "Abu Dhabi Grand Prix", loc: "Yas Marina", status: "upcoming", win: "" },
+            { r: 24, name: "Mid-Season Invitational Grand Prix", loc: "TBD", status: "upcoming", win: "" }
+        ];
+
+        function constructDataTables() {
+            const driverTarget = document.getElementById("driverStandingsInject");
+            driverTarget.innerHTML = "";
+            driversListDatabase.forEach((drv, idx) => {
+                driverTarget.innerHTML += `
+                    <tr>
+                        <td class="pos-field">${idx + 1}</td>
+                        <td><strong>${drv.name}</strong><br><span style="color:var(--muted); font-size:0.8rem;">${drv.team}</span></td>
+                        <td class="stat-field">${drv.w}</td>
+                        <td class="stat-field">${drv.pp}</td>
+                        <td class="stat-field">${drv.pds}</td>
+                        <td class="pts-field">${drv.pts}</td>
+                    </tr>
+                `;
+            });
+
+            const teamTarget = document.getElementById("teamStandingsInject");
+            teamTarget.innerHTML = "";
+            teamsListDatabase.forEach((tm, idx) => {
+                teamTarget.innerHTML += `
+                    <tr>
+                        <td class="pos-field">${idx + 1}</td>
+                        <td><strong>${tm.name}</strong></td>
+                        <td class="stat-field">${tm.w}</td>
+                        <td class="stat-field">${tm.pp}</td>
+                        <td class="stat-field">${tm.pds}</td>
+                        <td class="pts-field">${tm.pts}</td>
+                    </tr>
+                `;
+            });
+
+            const calendarTarget = document.getElementById("calendarScheduleInject");
+            calendarTarget.innerHTML = "";
+            totalGrandPrixCalendar2026.forEach(gp => {
+                let statusBadge = "";
+                let statusText = "";
+
+                if (gp.status === "completed") {
+                    statusBadge = `<span class="status-pill-badge pill-completed">Finished</span>`;
+                    statusText = `Winner: ${gp.win}`;
+                } else if (gp.status === "cancelled") {
+                    statusBadge = `<span class="status-pill-badge pill-cancelled">Canceled</span>`;
+                    statusText = `Event Status: Cancelled`;
+                } else {
+                    statusBadge = `<span class="status-pill-badge pill-upcoming">Scheduled</span>`;
+                    statusText = `Location: ${gp.loc}`;
+                }
+
+                calendarTarget.innerHTML += `
+                    <div class="race-schedule-card">
+                        <div class="race-meta-details">
+                            <span class="race-round-indicator">ROUND ${gp.r}</span>
+                            <span class="race-circuit-name">${gp.name}</span>
+                            <span class="race-paddock-status">${statusText}</span>
+                        </div>
+                        <div>${statusBadge}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function switchStandingsContext(selectedContext) {
+            const btnDrivers = document.getElementById("toggle-drivers-tab");
+            const btnTeams = document.getElementById("toggle-teams-tab");
+            const wrapperDrivers = document.getElementById("table-wrapper-drivers");
+            const wrapperTeams = document.getElementById("table-wrapper-teams");
+
+            if (selectedContext === 'drivers') {
+                btnDrivers.classList.add('active-toggle');
+                btnTeams.classList.remove('active-toggle');
+                wrapperDrivers.classList.remove('hidden-table-state');
+                wrapperTeams.classList.add('hidden-table-state');
+            } else {
+                btnTeams.classList.add('active-toggle');
+                btnDrivers.classList.remove('active-toggle');
+                wrapperTeams.classList.remove('hidden-table-state');
+                wrapperDrivers.classList.add('hidden-table-state');
+            }
+        }
+
+        function navigateRoute(targetViewId) {
+            document.querySelectorAll('.view-panel-section').forEach(view => view.classList.remove('active-panel'));
+            document.querySelectorAll('.sub-nav-btn').forEach(tab => tab.classList.remove('active-tab'));
+
+            const targetedPanel = document.getElementById(`panel-${targetViewId}`);
+            if (targetedPanel) targetedPanel.classList.add('active-panel');
+
+            const targetedTab = document.getElementById(`tab-${targetViewId}`);
+            if (targetedTab) targetedTab.classList.add('active-tab');
+
+            toggleSidebarMenu(false);
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        function toggleSidebarMenu(shouldOpen) {
+            const overlay = document.getElementById("sidebarMenuOverlay");
+            if (shouldOpen) {
+                overlay.style.display = "block";
+                setTimeout(() => overlay.classList.add("open"), 10);
+            } else {
+                overlay.classList.remove("open");
+                setTimeout(() => overlay.style.display = "none", 250);
+            }
+        }
+
+        function openAuthModal() { document.getElementById("identityAuthModal").classList.add("active"); }
+        function closeAuthModal() { document.getElementById("identityAuthModal").classList.remove("active"); }
+        
+        function toggleAuthView(authType) {
+            document.querySelectorAll('.auth-toggle-btn').forEach(b => b.classList.remove('active-auth-view'));
+            document.querySelectorAll('.auth-form-view').forEach(v => v.classList.remove('active-form'));
+            document.getElementById(`auth-tab-${authType}`).classList.add('active-auth-view');
+            document.getElementById(`form-view-${authType}`).classList.add('active-form');
+        }
+
+        function handleAuthSubmit(event, name) { 
+            event.preventDefault(); 
+            closeAuthModal(); 
+            showNotificationToast(`Security verification email sent for ${name}!`); 
+        }
+        
+        function simulateOAuth(name) { 
+            closeAuthModal(); 
+            showNotificationToast(`Redirecting to secure ${name} authorization window...`); 
+        }
+        
+        function toggleTheme(isLight) { 
+            document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark'); 
+        }
+
+        function showNotificationToast(msg) {
+            const toast = document.getElementById("toast-notification");
+            toast.textContent = msg;
+            toast.style.transform = "translateX(-50%) translateY(0)";
+            clearTimeout(toast._to);
+            toast._to = setTimeout(() => { toast.style.transform = "translateX(-50%) translateY(100px)"; }, 3000);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => { constructDataTables(); });
+    </script>
+</body>
+</html>
